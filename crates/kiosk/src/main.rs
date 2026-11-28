@@ -49,12 +49,13 @@ const HA_LOGIN: &str = r#"(function () {
   try { localStorage.setItem("hassTokens", JSON.stringify(tokens)); } catch (e) {}
 })();"#;
 
-/// Light/dark for the HA frontend: its browser setting in localStorage.selectedTheme, the theme name is kept.
+/// Light/dark for the HA frontend: its browser setting in localStorage.selectedTheme. No theme name means
+/// HA uses the server's default theme; "default" would force HA's built-in theme over it.
 const HA_THEME: &str = r#"(function () {
   var dark = DARK;  // true, false or null = let HA decide
   var s = {};
   try { s = JSON.parse(localStorage.getItem("selectedTheme")) || {}; } catch (e) {}
-  if (!s.theme) s.theme = "default";
+  if (s.theme === "default") delete s.theme;  // written by 0.3.1 to 0.3.5, hid the server's theme
   if (dark === null) delete s.dark; else s.dark = dark;
   try { localStorage.setItem("selectedTheme", JSON.stringify(s)); } catch (e) {}
 })();"#;
@@ -199,6 +200,7 @@ fn build_ui(app: &gtk::Application, dir: &Path, safe: bool, careful: bool, start
     // fullscreen only once the window is shown: cage 0.2.1 (wlroots 0.19) aborts on set_fullscreen before the
     // surface's first commit, which took the whole kiosk down in a restart loop. cage sizes it to the screen anyway.
     window.set_decorated(false);
+    window.set_cursor_from_name(Some("none")); // touch panel: no mouse pointer (a plugged-in keyboard or pen brings it up)
     window.connect_map(|w| w.fullscreen()); // runs after GTK's own map, which made the first commit
     window.present();
 
@@ -414,6 +416,14 @@ impl Kiosk {
                 &[],
             ));
         }
+        // touch panel: no mouse pointer over pages either (they set their own cursors)
+        scripts.add_style_sheet(&webkit::UserStyleSheet::new(
+            "* { cursor: none !important; }",
+            webkit::UserContentInjectedFrames::AllFrames,
+            webkit::UserStyleLevel::User,
+            &[],
+            &[],
+        ));
         let policies = webkit::WebsitePolicies::builder().autoplay(webkit::AutoplayPolicy::Allow).build();
         let view = webkit::WebView::builder()
             .network_session(session)

@@ -24,6 +24,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -36,6 +37,7 @@ SERVER = f"http://127.0.0.1:{PORT}"
 TMP = Path(tempfile.mkdtemp(prefix="wts-e2e-"))
 results = []
 procs = []
+REPORTS = {}  # test page reports by query string
 
 # top half red, bottom half blue: makes the orientation visible in a screenshot. A tap on the red half
 # paints everything green, on the blue half yellow: shows where a tap lands in the page.
@@ -44,7 +46,15 @@ PAGE = b"""<!doctype html><html><body style="margin:0">
 <div id="zbox" style="display:none;position:fixed;left:0;top:0;width:200px;height:40px;background:#ffff00"></div>
 <div id="b" style="height:50vh;background:#0000ff" onclick="paint('#ffff00')"></div>
 <script>function paint(c) { a.style.background = b.style.background = c; }
-if (location.search == "?zoom") zbox.style.display = "block";</script>
+if (location.search == "?zoom") zbox.style.display = "block";
+// tell the test what the kiosk's HA theme script left in localStorage and which cursor the page got
+var report = () => fetch("/report" + (location.search || "?") + "&" + encodeURIComponent(JSON.stringify(
+  {theme: localStorage.getItem("selectedTheme"), cursor: getComputedStyle(a).cursor})));
+if (location.search == "?2" && !sessionStorage.seeded) {  // what 0.3.1 to 0.3.5 stored: must be cleaned up
+  sessionStorage.seeded = 1;
+  localStorage.setItem("selectedTheme", '{"theme":"default","dark":false}');
+  location.reload();
+} else report();</script>
 </body></html>"""
 # green page that opens the red/blue page with window.open on a tap (like Home Assistant's url actions)
 OPENER = b"""<!doctype html><html><body style="margin:0;height:100vh;background:#00ff00"
@@ -218,6 +228,12 @@ class Page(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
+        if self.path.startswith("/report?"):
+            key, _, data = self.path[len("/report?"):].partition("&")
+            REPORTS[key] = json.loads(urllib.parse.unquote(data))
+            self.send_response(204)
+            self.end_headers()
+            return
         page = OPENER if self.path.startswith("/open") else PAGE
         self.send_response(200)
         self.send_header("Content-Type", "text/html")
@@ -310,6 +326,10 @@ def kiosk_checks():
                          "ha": {"theme": "dark"}})
     time.sleep(5)
     check("kiosk survives tab change + HA theme script", cage.poll() is None, tail("kiosk"))
+    # dark mode only: no theme name, so HA keeps the server's theme (an old forced "default" is removed)
+    got = wait(lambda: json.loads(REPORTS["2"]["theme"]) == {"dark": True}, 15) and REPORTS["2"]["theme"]
+    check("HA theme script sets dark mode, keeps the server's theme", got, str(REPORTS.get("2")))
+    check("no mouse pointer over pages", REPORTS.get("2", {}).get("cursor") == "none", str(REPORTS.get("2")))
     shot = screenshot(wayland)
     check("tab bar shown with two tabs", color(shot, 0.02, 0.5) == "wood" and color(shot, 0.6, 0.15) == "red",
           f"{color(shot, 0.02, 0.5)} / {color(shot, 0.6, 0.15)}")

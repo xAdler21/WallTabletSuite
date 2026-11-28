@@ -202,6 +202,22 @@ fn build_ui(app: &gtk::Application, dir: &Path, safe: bool, careful: bool, start
     window.connect_map(|w| w.fullscreen()); // runs after GTK's own map, which made the first commit
     window.present();
 
+    // started before the Wi-Fi was up, Home Assistant renders from its service-worker cache without the
+    // custom cards and card-mod styles and never notices: load every tab again once the network is there
+    let monitor = gtk::gio::NetworkMonitor::default();
+    let online = std::cell::Cell::new(monitor.is_network_available());
+    let weak = Rc::downgrade(&k);
+    monitor.connect_network_changed(move |_, up| {
+        if up && !online.replace(up)
+            && let Some(k) = weak.upgrade() {
+                eprintln!("Netzwerk wieder da, lade alle Tabs neu");
+                for view in &k.st.borrow().views {
+                    view.reload();
+                }
+            }
+        online.set(up);
+    });
+
     k.tick();
     let weak = Rc::downgrade(&k);
     glib::timeout_add_seconds_local(10, move || match weak.upgrade() {

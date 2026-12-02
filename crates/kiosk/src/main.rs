@@ -183,7 +183,8 @@ fn build_ui(app: &gtk::Application, dir: &Path, safe: bool, careful: bool, start
         .valign(gtk::Align::Center)
         .hexpand(true)
         .build();
-    inner.append(&gtk::Label::builder().label("🔒").css_classes(["lock-icon"]).build());
+    let icon = gtk::Label::builder().label("🔒").css_classes(["lock-icon"]).build();
+    inner.append(&icon);
     inner.append(&clock);
     inner.append(&gtk::Label::builder().label("Gesperrt").css_classes(["lock-text"]).build());
     let lock = gtk::Box::builder().css_classes(["lock"]).visible(false).build(); // fills the overlay: takes every touch
@@ -197,6 +198,7 @@ fn build_ui(app: &gtk::Application, dir: &Path, safe: bool, careful: bool, start
     let report = Arc::new(Mutex::new(Report::default()));
     let k = Rc::new(Kiosk { safe, careful, session, rotated, main, bar, stack, lock, clock, report: report.clone(), st: RefCell::default() });
     k.build(None);
+    k.backdoor(&icon);
     // fullscreen only once the window is shown: cage 0.2.1 (wlroots 0.19) aborts on set_fullscreen before the
     // surface's first commit, which took the whole kiosk down in a restart loop. cage sizes it to the screen anyway.
     window.set_decorated(false);
@@ -246,9 +248,21 @@ fn build_ui(app: &gtk::Application, dir: &Path, safe: bool, careful: bool, start
 
 /// Fetches the kiosk state once a second and reports tab, error, uptime and safe mode. Server errors keep
 /// the last state on screen (also the lock).
+fn server() -> String {
+    std::env::var("WTS_SERVER").unwrap_or_else(|_| format!("http://127.0.0.1:{}", wts_common::PORT))
+}
+
+/// Two fingers at the lock icon's height (give or take one icon height), one left and one right of its middle.
+/// `icon` is x, y, width, height in the same coordinates as the fingers.
+fn unlock_pose(icon: (f64, f64, f64, f64), a: (f64, f64), b: (f64, f64)) -> bool {
+    let (x, y, w, h) = icon;
+    let mid = x + w / 2.0;
+    let level = |p: (f64, f64)| p.1 >= y - h && p.1 <= y + 2.0 * h;
+    level(a) && level(b) && (a.0 - mid) * (b.0 - mid) < 0.0
+}
+
 fn poll(report: &Mutex<Report>, tx: &mpsc::Sender<Value>, safe: bool, started: Instant) {
-    let server = std::env::var("WTS_SERVER").unwrap_or_else(|_| format!("http://127.0.0.1:{}", wts_common::PORT));
-    let url = format!("{server}/api/kiosk");
+    let url = format!("{}/api/kiosk", server());
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(3))).build().into();
     loop {
         let (tab, error) = {
@@ -310,9 +324,7 @@ impl Kiosk {
             }
         if let Some(locked) = v["locked"].as_bool()
             && self.st.borrow().locked != Some(locked) {
-                self.st.borrow_mut().locked = Some(locked);
-                self.lock.set_visible(locked);
-                self.main.set_sensitive(!locked); // also blocks the keyboard
+                self.show_locked(locked);
             }
         // set once on a change, not on every poll, and cleared once a later rotation works
         const ROT: &str = "Drehung: Transformation passt nicht, Bild ungedreht";
@@ -338,6 +350,45 @@ impl Kiosk {
     }
 
     /// Recreates tab bar and views; `None` = no answer from the server yet.
+    fn show_locked(&self, locked: bool) {
+        self.st.borrow_mut().locked = Some(locked);
+        self.lock.set_visible(locked);
+        self.main.set_sensitive(!locked); // also blocks the keyboard
+    }
+
+    /// Hidden way to unlock on the tablet itself: two fingers left and right of the lock icon, held for 3 s.
+    /// Unlocks like the web panel does; if the server does not take it, the next poll locks again.
+    fn backdoor(self: &Rc<Self>, icon: &gtk::Label) {
+        let gesture = gtk::GestureZoom::new(); // starts with the second finger
+        let timer: Rc<RefCell<Option<glib::SourceId>>> = Rc::default();
+        let (weak, icon, t) = (Rc::downgrade(self), icon.downgrade(), timer.clone());
+        gesture.connect_begin(move |g, _| {
+            let (Some(k), Some(icon)) = (weak.upgrade(), icon.upgrade()) else { return };
+            let Some(b) = icon.compute_bounds(&k.lock) else { return };
+            let fingers: Vec<(f64, f64)> = g.sequences().iter().filter_map(|s| g.point(Some(s))).collect();
+            let rect = (b.x().into(), b.y().into(), b.width().into(), b.height().into());
+            let [a, b] = fingers[..] else { return };
+            if !unlock_pose(rect, a, b) {
+                return;
+            }
+            let (weak, t2) = (weak.clone(), t.clone());
+            t.replace(Some(glib::timeout_add_local_once(Duration::from_secs(3), move || {
+                t2.take();
+                if let Some(k) = weak.upgrade() {
+                    println!("Entsperrt am Tablet (zwei Finger, 3 s)");
+                    k.show_locked(false);
+                    std::thread::spawn(|| ureq::post(format!("{}/api/unlock", server())).send_empty());
+                }
+            })));
+        });
+        gesture.connect_end(move |_, _| {
+            if let Some(id) = timer.take() {
+                id.remove(); // let go too early
+            }
+        });
+        self.lock.add_controller(gesture);
+    }
+
     fn build(self: &Rc<Self>, tabs: Option<&[Value]>) {
         while let Some(c) = self.bar.first_child() {
             self.bar.remove(&c);
@@ -527,5 +578,28 @@ impl Kiosk {
             view.load_uri(&url);
         }
         self.show(i);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::unlock_pose;
+
+    // lock icon 100x110 at (450, 300): middle at x 500, fingers count from y 190 to 520
+    const ICON: (f64, f64, f64, f64) = (450.0, 300.0, 100.0, 110.0);
+
+    #[test]
+    fn two_fingers_beside_the_icon_unlock() {
+        assert!(unlock_pose(ICON, (380.0, 350.0), (620.0, 360.0)));
+        assert!(unlock_pose(ICON, (620.0, 360.0), (380.0, 350.0)), "finger order does not matter");
+        assert!(unlock_pose(ICON, (200.0, 200.0), (800.0, 500.0)), "a bit above, below and farther out still counts");
+    }
+
+    #[test]
+    fn other_poses_do_not() {
+        assert!(!unlock_pose(ICON, (380.0, 350.0), (420.0, 360.0)), "both left");
+        assert!(!unlock_pose(ICON, (580.0, 350.0), (620.0, 360.0)), "both right");
+        assert!(!unlock_pose(ICON, (380.0, 350.0), (620.0, 700.0)), "one finger far below (page area)");
+        assert!(!unlock_pose(ICON, (380.0, 100.0), (620.0, 350.0)), "one finger far above");
     }
 }

@@ -12,6 +12,7 @@ plus: grim ffmpeg (optionally `pip install onvif-zeep`), and a build: cargo buil
     python3 tests/e2e_linux.py camera     # only camera/ONVIF checks
 WTS_BIN=<dir> picks the binaries (default: $CARGO_TARGET_DIR/release or target/release).
 """
+import fcntl
 import glob
 import json
 import os
@@ -244,6 +245,53 @@ class Page(BaseHTTPRequestHandler):
 
 # ---------- checks ----------
 
+# real touches need cage's libinput backend and a uinput device: root on the test box (WSL), else skipped
+TOUCH = os.geteuid() == 0 and os.access("/dev/uinput", os.W_OK)
+
+
+def two_fingers(size, a, b, secs):
+    """Two fingers on a virtual touchscreen (uinput) at screen pixels a and b, held for secs."""
+    w, h = size
+    set_bit = lambda req, *bits: [fcntl.ioctl(fd, req, x) for x in bits]
+    fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
+    try:
+        set_bit(0x40045564, 1, 3)  # UI_SET_EVBIT: EV_KEY, EV_ABS
+        set_bit(0x40045565, 0x14A)  # UI_SET_KEYBIT: BTN_TOUCH
+        set_bit(0x40045567, 0, 1, 0x2F, 0x35, 0x36, 0x39)  # UI_SET_ABSBIT: X, Y, MT slot, MT x, MT y, MT id
+        set_bit(0x4004556E, 1)  # UI_SET_PROPBIT: INPUT_PROP_DIRECT, a touchscreen
+        absmax = [0] * 64
+        for axis, top in ((0, w - 1), (1, h - 1), (0x35, w - 1), (0x36, h - 1), (0x2F, 9), (0x39, 65535)):
+            absmax[axis] = top
+        os.write(fd, struct.pack("80sHHHHi256i", b"wts e2e touch", 3, 1, 1, 1, 0, *absmax, *[0] * 192))
+        fcntl.ioctl(fd, 0x5501)  # UI_DEV_CREATE
+        time.sleep(2)  # libinput picks the device up
+
+        def emit(*events):
+            for code, value in events:
+                os.write(fd, struct.pack("llHHi", 0, 0, 1 if code == 0x14A else 3, code, value))
+            os.write(fd, struct.pack("llHHi", 0, 0, 0, 0, 0))
+
+        emit((0x2F, 0), (0x39, 1), (0x35, a[0]), (0x36, a[1]), (0x14A, 1), (0, a[0]), (1, a[1]))
+        emit((0x2F, 1), (0x39, 2), (0x35, b[0]), (0x36, b[1]))
+        time.sleep(secs)
+        emit((0x2F, 0), (0x39, -1), (0x2F, 1), (0x39, -1), (0x14A, 0))
+        time.sleep(0.5)
+        fcntl.ioctl(fd, 0x5502)  # UI_DEV_DESTROY
+    finally:
+        os.close(fd)
+
+
+def lock_icon(shot):
+    """Middle of the padlock emoji (golden pixels) on the lock screen."""
+    w, h, px = shot
+    pts = [(i % w, i // w) for i in range(0, w * h, 3)
+           if px[i * 3] > 200 and 120 < px[i * 3 + 1] < 220 and px[i * 3 + 2] < 90]
+    if not pts:
+        return None
+    xs, ys = sorted(p[0] for p in pts), sorted(p[1] for p in pts)
+    return xs[len(xs) // 2], ys[len(ys) // 2]
+
+
 def kiosk_checks():
     if not check("cage installed", shutil.which("cage")) or not check("grim installed", shutil.which("grim")):
         return
@@ -253,6 +301,8 @@ def kiosk_checks():
            "WLR_LIBINPUT_NO_DEVICES": "1", "WLR_HEADLESS_OUTPUTS": "1", "LIBGL_ALWAYS_SOFTWARE": "1",
            "XDG_DATA_HOME": str(TMP / "share"), "WTS_SERVER": SERVER, "WAYLAND_DISPLAY": "",
            "DISPLAY": ""}
+    if TOUCH:
+        env.update({"WLR_BACKENDS": "headless,libinput", "LIBSEAT_BACKEND": "noop"})
     kiosk = ["cage", "-s", "--", str(BIN / "wts-kiosk")]
     cage = start("kiosk", kiosk, env)
     found = wait(lambda: glob.glob(str(runtime / "wayland-*[0-9]")), 15)
@@ -317,6 +367,23 @@ def kiosk_checks():
 
     http("/api/lock")
     check("lock screen covers the page", wait(lambda: color(screenshot(wayland), 0.5, 0.15) == "dark", 10))
+    # hidden unlock on the tablet: two fingers left and right of the padlock for 3 s
+    if TOUCH:
+        shot = screenshot(wayland)
+        icon = lock_icon(shot)
+        locked = lambda: http("/api/status")[1]["locked"]  # not /api/kiosk: that is the kiosk's own poll
+        if check("padlock found on the lock screen", icon, str(icon)):
+            x, y = icon
+            left, right = (max(x - 120, 0), y), (min(x + 120, shot[0] - 1), y)
+            two_fingers(shot[:2], left, (x - 40, y), 3.5)
+            check("two fingers both left of the padlock: stays locked", locked() is True)
+            two_fingers(shot[:2], left, right, 1.5)
+            check("two fingers beside the padlock for 1.5 s: stays locked", locked() is True)
+            two_fingers(shot[:2], left, right, 3.5)
+            check("two fingers beside the padlock for 3 s unlock", wait(lambda: locked() is False, 5)
+                  and wait(lambda: layout(screenshot(wayland)) == "top", 10), tail("kiosk", 5))
+    else:
+        check("two-finger unlock - skipped", True, "needs root and /dev/uinput")
     http("/api/unlock")
     check("unlock shows the page again", wait(lambda: layout(screenshot(wayland)) == "top", 10))
 

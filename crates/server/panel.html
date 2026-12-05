@@ -85,6 +85,13 @@
         </select></div>
     </div>
     <p class="dim" style="margin:6px 0 0">Hochkant stehen die Tabs oben. Hell/Dunkel gilt für Tabs mit Haken „Home Assistant“.</p>
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="night_on" onchange="saveNight()">Nachts Bildschirm aus</label>
+    <div class="grid">
+      <div><label>von</label><input type="time" id="night_from" onchange="saveNight()"></div>
+      <div><label>bis</label><input type="time" id="night_to" onchange="saveNight()"></div>
+    </div>
+    <p class="dim" style="margin:6px 0 0">In der Zeit ist das Backlight aus. Ein Tippen weckt den Bildschirm, ohne auf der Seite etwas auszulösen; 2 Minuten nach der letzten Berührung geht er wieder aus. Uhrzeit des Tablets.</p>
+    <div class="msg" id="nightmsg"></div>
     <div class="msg" id="rotmsg"></div>
     <div class="msg" id="thememsg"></div>
   </section>
@@ -286,6 +293,12 @@ async function saveZoom() {
   try { await api('/api/config', {zoom: Number($('zoom').value)}); msg('rotmsg', 'Gespeichert, die Seiten werden gleich größer/kleiner.', true); }
   catch (e) { msg('rotmsg', e.message); }
 }
+async function saveNight() {
+  const night = {enabled: $('night_on').checked, from: $('night_from').value, to: $('night_to').value};
+  try { await api('/api/config', {night}); msg('nightmsg', night.enabled ? `Gespeichert: aus von ${night.from} bis ${night.to} Uhr.` : 'Gespeichert: nachts bleibt der Bildschirm an.', true); }
+  catch (e) { msg('nightmsg', e.message, false); }
+}
+function fillNight(n) { $('night_on').checked = n.enabled; $('night_from').value = n.from; $('night_to').value = n.to; }
 async function saveTheme() {
   const ha = tabs.some(t => t.ha);
   try { await api('/api/config', {ha: {theme: $('ha_theme').value}});
@@ -478,6 +491,7 @@ function renderApi() {
     ['GET', '/api/status', 'Status (Plintus-Vertrag): version, locked, devices'],
     ['GET', '/api/config', 'komplette Konfiguration und Laufzeitstatus'],
     ['POST', '/api/config', 'Teil-Konfiguration: {"tabs": [...]}, {"camera": {...}}, {"update": {...}}, {"rotation": 90}, {"zoom": 150}'],
+    ['POST', '/api/config', 'Nachts aus: {"night": {"enabled": true, "from": "21:00", "to": "06:00"}}'],
     ['POST', '/api/config', 'HA hell/dunkel: {"ha": {"theme": "dark"}} (light, dark, auto)'],
     ['GET', '/snapshot.jpg', 'aktuelles Kamerabild'],
   ];
@@ -488,7 +502,7 @@ function renderApi() {
   renderApi();
   await refresh();
   if (state) { tabs = state.config.tabs.map(t => ({...t})); renderTabs(); fillCamera(state.config.camera); fillUpdate(state.config.update); $('ha_user').value = state.config.ha.username;
-    $('ha_theme').value = state.config.ha.theme; $('rotation').value = state.config.rotation; $('zoom').value = state.config.zoom; loadControls(); }
+    $('ha_theme').value = state.config.ha.theme; $('rotation').value = state.config.rotation; $('zoom').value = state.config.zoom; fillNight(state.config.night); loadControls(); }
   setInterval(refresh, 3000);
   refreshPreview();
 })();

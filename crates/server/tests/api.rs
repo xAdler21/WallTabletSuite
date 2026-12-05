@@ -166,6 +166,10 @@ fn camera_update_rotation_validation() {
     assert_eq!(s.post("/api/config", json!({"zoom": 150})).0, 200);
     assert_eq!(s.get("/api/kiosk").1["zoom"], 150);
     assert_eq!(s.post("/api/config", json!({"zoom": 10})).0, 400);
+    assert_eq!(s.get("/api/kiosk").1["night"], json!({"enabled": false, "from": "21:00", "to": "06:00"}));
+    assert_eq!(s.post("/api/config", json!({"night": {"enabled": true, "from": "22:15"}})).0, 200);
+    assert_eq!(s.get("/api/kiosk").1["night"], json!({"enabled": true, "from": "22:15", "to": "06:00"}));
+    assert_eq!(s.post("/api/config", json!({"night": {"to": "6 Uhr"}})).0, 400);
 }
 
 fn soap(s: &Srv, svc: &str, action: &str, inner: &str) -> (u16, String) {

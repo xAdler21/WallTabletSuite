@@ -1,6 +1,6 @@
 //! wts-kiosk: tab bar, one WebKit view per tab (kept alive while switching), lock screen, rotation inside GTK.
-//! Runs under cage on tty1 (wts-kiosk.service). Tabs, lock and rotation come from wts-server, polled every
-//! second; the kiosk keeps the last state while the server restarts.
+//! Runs under cage on tty1 (wts-kiosk.service). Tabs, lock, rotation and the night-off window come from
+//! wts-server, polled every second; the kiosk keeps the last state while the server restarts.
 //!
 //! Crash guard: the 4th start within 3 minutes starts a safe mode without web views that says so on screen
 //! and reports it to the server (panel, /api/health), then tries again after 5 minutes. From then on WebKit
@@ -8,8 +8,8 @@
 
 mod rotated;
 
-use std::cell::RefCell;
-use std::path::Path;
+use std::cell::{Cell, RefCell};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -36,6 +36,7 @@ window, .empty { background: #101214; color: #e8e8e8; }
 .lock-icon { font-size: 90px; }
 .clock { font-size: 72px; font-weight: 300; color: white; }
 .lock-text { font-size: 22px; color: #9aa0a6; }
+.dark { background: black; }
 .empty { font-size: 22px; }
 ";
 
@@ -61,6 +62,8 @@ const HA_THEME: &str = r#"(function () {
 })();"#;
 
 const SAFE_FOR: u32 = 300;
+/// At night the screen stays on this long after the last touch.
+const WAKE: Duration = Duration::from_secs(120);
 
 /// What the poll thread reports besides the uptime: written on the GTK thread, read by the poll thread.
 #[derive(Default)]
@@ -79,6 +82,11 @@ struct Kiosk {
     stack: gtk::Stack,
     lock: gtk::Box,
     clock: gtk::Label,
+    /// black, above everything (lock screen included) while the screen is off at night
+    dark: gtk::Box,
+    /// fingers on `dark` right now: the screen wakes when the last one lifts
+    dark_touches: Cell<u32>,
+    backlight: RefCell<Option<Backlight>>,
     report: Arc<Mutex<Report>>,
     st: RefCell<State>,
 }
@@ -92,6 +100,12 @@ struct State {
     current: usize,
     /// WebKit zoom level of all views, 0 until the server sent one
     zoom: f64,
+    /// screen-off window, None until the server answered
+    night: Option<wts_common::Night>,
+    /// None until the first decision after the server answered
+    dark: Option<bool>,
+    /// last touch + WAKE: no darkness before that
+    awake_until: Option<Instant>,
 }
 
 fn main() -> glib::ExitCode {
@@ -190,15 +204,36 @@ fn build_ui(app: &gtk::Application, dir: &Path, safe: bool, careful: bool, start
     let lock = gtk::Box::builder().css_classes(["lock"]).visible(false).build(); // fills the overlay: takes every touch
     lock.append(&inner);
 
+    let dark = gtk::Box::builder().css_classes(["dark"]).visible(false).build();
     let overlay = gtk::Overlay::builder().child(&main).build();
     overlay.add_overlay(&lock);
+    overlay.add_overlay(&dark);
     let rotated = rotated::Rotated::new(&overlay);
     let window = gtk::ApplicationWindow::builder().application(app).title("WallTabletSuite").child(&rotated).build();
 
+    let backlight = Backlight::find();
+    if backlight.is_none() {
+        println!("Kein Backlight unter /sys/class/backlight: nachts wird der Bildschirm nur schwarz");
+    }
     let report = Arc::new(Mutex::new(Report::default()));
-    let k = Rc::new(Kiosk { safe, careful, session, rotated, main, bar, stack, lock, clock, report: report.clone(), st: RefCell::default() });
+    let k = Rc::new(Kiosk {
+        safe, careful, session, rotated, main, bar, stack, lock, clock, dark, dark_touches: Cell::new(0),
+        backlight: RefCell::new(backlight), report: report.clone(), st: RefCell::default(),
+    });
     k.build(None);
     k.backdoor(&icon);
+    k.night_wake();
+    // every touch anywhere, seen before the widgets get it and passed on: keeps the screen on at night
+    let activity = gtk::EventControllerLegacy::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
+    let weak = Rc::downgrade(&k);
+    activity.connect_event(move |_, ev| {
+        if matches!(ev.event_type(), gdk::EventType::TouchBegin | gdk::EventType::ButtonPress)
+            && let Some(k) = weak.upgrade() {
+                k.touched();
+            }
+        glib::Propagation::Proceed
+    });
+    window.add_controller(activity);
     // fullscreen only once the window is shown: cage 0.2.1 (wlroots 0.19) aborts on set_fullscreen before the
     // surface's first commit, which took the whole kiosk down in a restart loop. cage sizes it to the screen anyway.
     window.set_decorated(false);
@@ -224,7 +259,7 @@ fn build_ui(app: &gtk::Application, dir: &Path, safe: bool, careful: bool, start
 
     k.tick();
     let weak = Rc::downgrade(&k);
-    glib::timeout_add_seconds_local(10, move || match weak.upgrade() {
+    glib::timeout_add_seconds_local(1, move || match weak.upgrade() { // clock and night, also while the server is away
         Some(k) => {
             k.tick();
             glib::ControlFlow::Continue
@@ -284,11 +319,138 @@ fn poll(report: &Mutex<Report>, tx: &mpsc::Sender<Value>, safe: bool, started: I
     }
 }
 
+/// The screen's backlight, switched through logind: the kiosk runs in the active session on the seat, which
+/// may set the brightness without root or a udev rule.
+struct Backlight {
+    dir: PathBuf,
+    /// brightness before the night, restored in the morning
+    saved: Option<u32>,
+}
+
+impl Backlight {
+    fn find() -> Option<Backlight> {
+        let mut dirs: Vec<PathBuf> = std::fs::read_dir("/sys/class/backlight").ok()?.filter_map(|e| e.ok().map(|e| e.path())).collect();
+        dirs.sort();
+        Some(Backlight { dir: dirs.into_iter().next()?, saved: None })
+    }
+
+    fn read(&self, file: &str) -> Option<u32> {
+        std::fs::read_to_string(self.dir.join(file)).ok()?.trim().parse().ok()
+    }
+
+    /// Off: remembers the brightness, then 0 (Intel eDP switches the backlight power off at 0). On: only if it
+    /// is 0 (left over from a night or a crash), back to the remembered brightness or the maximum.
+    fn switch(&mut self, on: bool) {
+        let now = self.read("brightness");
+        let value = if on {
+            if now != Some(0) {
+                return;
+            }
+            let Some(v) = self.saved.or_else(|| self.read("max_brightness")) else { return };
+            v
+        } else {
+            if let Some(v) = now.filter(|&v| v > 0) {
+                self.saved = Some(v);
+            }
+            0
+        };
+        let name = self.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let bus = match gtk::gio::bus_get_sync(gtk::gio::BusType::System, gtk::gio::Cancellable::NONE) {
+            Ok(bus) => bus,
+            Err(e) => return println!("Backlight: kein System-D-Bus ({e})"),
+        };
+        bus.call(
+            Some("org.freedesktop.login1"),
+            "/org/freedesktop/login1/session/auto",
+            "org.freedesktop.login1.Session",
+            "SetBrightness",
+            Some(&("backlight", name, value).to_variant()),
+            None,
+            gtk::gio::DBusCallFlags::NONE,
+            5000,
+            gtk::gio::Cancellable::NONE,
+            move |r| {
+                if let Err(e) = r {
+                    println!("Backlight auf {value}: {e}");
+                }
+            },
+        );
+    }
+}
+
 impl Kiosk {
     fn tick(&self) {
-        if let Ok(now) = glib::DateTime::now_local().and_then(|t| t.format("%H:%M")) {
-            self.clock.set_label(&now);
+        let Ok(now) = glib::DateTime::now_local() else { return };
+        if let Ok(t) = now.format("%H:%M") {
+            self.clock.set_label(&t);
         }
+        let dark = {
+            let st = self.st.borrow();
+            let Some(night) = &st.night else { return }; // no answer from the server yet: leave the screen as it is
+            let touched = st.awake_until.is_some_and(|t| Instant::now() < t);
+            let dark = !touched && night.dark_at((now.hour() * 60 + now.minute()) as u16);
+            if st.dark == Some(dark) {
+                return;
+            }
+            dark
+        };
+        self.set_dark(dark);
+    }
+
+    fn set_dark(&self, dark: bool) {
+        let was = self.st.borrow_mut().dark.replace(dark);
+        self.dark_touches.set(0);
+        self.dark.set_visible(dark);
+        if dark {
+            println!("Nachts: Bildschirm aus");
+        } else if was == Some(true) {
+            println!("Bildschirm wieder an");
+        }
+        if let Some(b) = self.backlight.borrow_mut().as_mut() {
+            b.switch(!dark);
+        }
+    }
+
+    /// A touch while the screen is on: it stays on for WAKE (also just before the night starts).
+    fn touched(&self) {
+        let mut st = self.st.borrow_mut();
+        if st.dark != Some(true) {
+            st.awake_until = Some(Instant::now() + WAKE);
+        }
+    }
+
+    /// Tapping the dark screen wakes it once the last finger lifts. `dark` takes every event of that tap, so
+    /// nothing reaches the page below (no button pressed by the waking tap).
+    fn night_wake(self: &Rc<Self>) {
+        let legacy = gtk::EventControllerLegacy::new();
+        let weak = Rc::downgrade(self);
+        legacy.connect_event(move |_, ev| {
+            let Some(k) = weak.upgrade() else { return glib::Propagation::Stop };
+            let n = &k.dark_touches;
+            let lifted = match ev.event_type() {
+                gdk::EventType::TouchBegin => {
+                    n.set(n.get() + 1);
+                    false
+                }
+                gdk::EventType::TouchEnd => {
+                    n.set(n.get().saturating_sub(1));
+                    n.get() == 0
+                }
+                gdk::EventType::TouchCancel => {
+                    n.set(n.get().saturating_sub(1));
+                    false
+                }
+                gdk::EventType::ButtonRelease => true,
+                _ => false,
+            };
+            if lifted {
+                println!("Nachts angetippt: Bildschirm an für {} Minuten", WAKE.as_secs() / 60);
+                k.st.borrow_mut().awake_until = Some(Instant::now() + WAKE);
+                k.set_dark(false);
+            }
+            glib::Propagation::Stop
+        });
+        self.dark.add_controller(legacy);
     }
 
     fn set_error(&self, e: &str) {
@@ -322,6 +484,7 @@ impl Kiosk {
             && self.st.borrow().tabs.as_ref() != Some(tabs) {
                 self.build(Some(tabs));
             }
+        self.st.borrow_mut().night = serde_json::from_value(v["night"].clone()).ok(); // tick() acts on it
         if let Some(locked) = v["locked"].as_bool()
             && self.st.borrow().locked != Some(locked) {
                 self.show_locked(locked);

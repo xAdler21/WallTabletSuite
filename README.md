@@ -10,7 +10,7 @@ Geschrieben in Rust, drei kleine Programme. Bibliotheken kommen aus Ubuntu (GTK 
 | Kiosk | [`crates/kiosk`](crates/kiosk) | Vollbild unter [cage](https://github.com/cage-kiosk/cage): Tab-Leiste, ein WebKit-View pro Tab (läuft beim Wechsel weiter), Sperrbild, Drehung, sicherer Modus |
 | Kamera | [`crates/camera`](crates/camera) | GStreamer: `rtsp://<ip>:8554/stream` (Haupt-Stream, optional mit Ton), `/sub` (klein), Snapshot, Bild-Regler |
 | Gemeinsam | [`crates/common`](crates/common) | Konfiguration und ihre Prüfung, Stream-Größen |
-| Panel | [`crates/server/panel.html`](crates/server/panel.html) | Sperre, Drehung, Tabs, HA-Anmeldung und Hell/Dunkel, Kamera mit Vorschau, Update, Logs |
+| Panel | [`crates/server/panel.html`](crates/server/panel.html) | Sperre, Drehung, Nachts aus, Tabs, HA-Anmeldung und Hell/Dunkel, Kamera mit Vorschau, Update, Logs |
 
 ## Installation
 
@@ -34,6 +34,8 @@ Das Skript installiert die Pakete und legt den Benutzer `kiosk` an. Es legt das 
 **Hochkant:** Im Panel unter *Anzeige* drehen. Der Kiosk dreht sein Bild selbst (in GTK), Touch dreht automatisch mit, ohne Neustart. Hochkant stehen die Tabs oben in einer Zeile, quer links. Einzige Ausnahme beim Drehen: Aufklapplisten (`<select>`) einer Webseite öffnen sich ungedreht.
 
 **Schrift zu klein:** Im Panel unter *Anzeige* die *Seitengröße* hochsetzen (125–250 %, per API `{"zoom": 150}`). Das vergrößert alle Tabs wie Strg+Plus im Browser, ohne Neustart. Der MIIX 520 hat 1920×1200 auf 12 Zoll, unter cage ohne Skalierung, deshalb wirkt 100 % sehr klein.
+
+**Nachts aus:** Im Panel unter *Anzeige* *Nachts Bildschirm aus* einschalten, mit von/bis, z. B. 21:00–06:00. Per API geht das mit `{"night": {"enabled": true, "from": "21:00", "to": "06:00"}}`. In der Zeit ist das Backlight wirklich aus. Der Kiosk schaltet es über logind, ohne root. Ein Tippen weckt den Bildschirm, löst aber auf der Seite nichts aus. 2 Minuten nach der letzten Berührung geht er wieder aus. Es gilt die Uhr des Tablets, die per NTP stimmen muss.
 
 ## Wenn der Kiosk abstürzt
 

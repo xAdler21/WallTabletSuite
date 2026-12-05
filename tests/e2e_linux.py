@@ -387,6 +387,33 @@ def kiosk_checks():
     http("/api/unlock")
     check("unlock shows the page again", wait(lambda: layout(screenshot(wayland)) == "top", 10))
 
+    # night: inside the window the screen is black (on the tablet the backlight is off too); a tap wakes it
+    # without reaching the page (a tap on the red half would paint it green), the next tap does reach it
+    black = lambda: all(color(screenshot(wayland), 0.5, fy) == "dark" for fy in (0.15, 0.85))
+    m = time.localtime().tm_hour * 60 + time.localtime().tm_min
+    hm = lambda m: f"{m // 60 % 24:02d}:{m % 60:02d}"
+    night = {"enabled": True, "from": hm(m - 1), "to": hm(m + 30)}
+    http("/api/config", {"night": night})
+    # the taps above keep the screen on for 2 minutes
+    check("night window: screen goes black", wait(black, 150), tail("kiosk", 5))
+    http("/api/config", {"night": {"enabled": False}})
+    check("night window over: screen back on", wait(lambda: layout(screenshot(wayland)) == "top", 5))
+    http("/api/config", {"night": night})
+    check("night window again: black at once (no touch for 2 minutes)", wait(black, 5))
+    if TOUCH:  # the tablet's way: fingers on the touch screen, the screen wakes when the last one lifts
+        w, h = screenshot(wayland)[:2]
+        two_fingers((w, h), (int(w * .4), int(h * .2)), (int(w * .6), int(h * .2)), 0.3)
+    else:
+        tap(wayland, 0.5, 0.2)
+    shown = wait(lambda: layout(screenshot(wayland)) == "top", 5)
+    check("a tap wakes the dark screen and does not reach the page", shown, layout(screenshot(wayland)))
+    err = tap(wayland, 0.5, 0.2)
+    check("awake: the next tap reaches the page", wait(lambda: color(screenshot(wayland), 0.5, 0.5) == "green", 5),
+          err or color(screenshot(wayland), 0.5, 0.5))
+    http("/api/config", {"night": {"enabled": False}})
+    check("kiosk logs going dark and waking", all(s in (TMP / "kiosk.log").read_text(errors="replace")
+                                                  for s in ("Nachts: Bildschirm aus", "Nachts angetippt")), tail("kiosk", 8))
+
     # two tabs: the tab bar must appear and the kiosk must survive rebuilding all views
     http("/api/config", {"tabs": [{"name": "Eins", "url": f"http://127.0.0.1:{PAGE_PORT}/"},
                                   {"name": "Zwei", "url": f"http://127.0.0.1:{PAGE_PORT}/?2", "ha": True}],

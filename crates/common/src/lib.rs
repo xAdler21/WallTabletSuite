@@ -25,10 +25,45 @@ pub struct Config {
     /// page zoom of all tabs in percent (WebKit zoom level), for the high-DPI screen
     #[serde(default = "default_zoom")]
     pub zoom: u16,
+    #[serde(default)]
+    pub night: Night,
     pub tabs: Vec<Tab>,
     pub ha: Ha,
     pub camera: Camera,
     pub update: Update,
+}
+
+/// Screen off (backlight off) every night from `from` to `to` (HH:MM, tablet clock); a tap wakes it for a while.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Night {
+    pub enabled: bool,
+    pub from: String,
+    pub to: String,
+}
+
+impl Default for Night {
+    fn default() -> Self {
+        Night { enabled: false, from: "21:00".into(), to: "06:00".into() }
+    }
+}
+
+impl Night {
+    /// True if `now` (minutes since midnight) lies in the window; one past midnight (21:00 to 06:00) wraps.
+    pub fn dark_at(&self, now: u16) -> bool {
+        let (Some(from), Some(to)) = (minutes(&self.from), minutes(&self.to)) else { return false };
+        self.enabled && if from <= to { from <= now && now < to } else { now >= from || now < to }
+    }
+}
+
+/// Minutes since midnight of "HH:MM".
+pub fn minutes(t: &str) -> Option<u16> {
+    let (h, m) = t.split_once(':')?;
+    let two_digits = |s: &str| s.len() == 2 && s.bytes().all(|b| b.is_ascii_digit());
+    if !two_digits(h) || !two_digits(m) {
+        return None;
+    }
+    let (h, m): (u16, u16) = (h.parse().ok()?, m.parse().ok()?);
+    (h < 24 && m < 60).then_some(h * 60 + m)
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -84,6 +119,7 @@ impl Default for Config {
             locked: false,
             rotation: 0,
             zoom: 100,
+            night: Night::default(),
             tabs: vec![Tab { name: "Home Assistant".into(), url: "http://homeassistant.local:8123/".into(), ha: true }],
             ha: Ha { username: String::new(), password: String::new(), theme: "auto".into() },
             camera: Camera::default(),
@@ -139,6 +175,10 @@ impl Config {
         if let Some(z) = saved.get("zoom").and_then(zoom) {
             c.zoom = z;
         }
+        if let Some(Value::Object(n)) = saved.get("night")
+            && let Ok(n) = clean_night(n, &c.night) {
+                c.night = n;
+            }
         if let Some(Ok(tabs)) = saved.get("tabs").map(clean_tabs) {
             c.tabs = tabs;
         }
@@ -177,6 +217,9 @@ impl Config {
         }
         if let Some(z) = data.get("zoom") {
             c.zoom = zoom(z).ok_or("zoom: ganze Prozent von 50 bis 300")?;
+        }
+        if let Some(n) = data.get("night") {
+            c.night = clean_night(n.as_object().ok_or("night muss ein Objekt sein")?, &self.night)?;
         }
         if let Some(cam) = data.get("camera") {
             c.camera = clean_camera(cam.as_object().ok_or("camera muss ein Objekt sein")?, &self.camera)?;
@@ -254,6 +297,18 @@ pub fn clean_tabs(tabs: &Value) -> Result<Vec<Tab>, String> {
             Ok(Tab { name, url, ha: t.get("ha").is_some_and(truthy) })
         })
         .collect()
+}
+
+pub fn clean_night(new: &Map<String, Value>, old: &Night) -> Result<Night, String> {
+    let time = |k: &str, old: &str| -> Result<String, String> {
+        let t = new.get(k).map_or_else(|| old.to_string(), |v| text_of(Some(v)).trim().to_string());
+        minutes(&t).map(|_| t).ok_or(format!("night.{k}: Uhrzeit als HH:MM"))
+    };
+    let n = Night { enabled: new.get("enabled").map_or(old.enabled, truthy), from: time("from", &old.from)?, to: time("to", &old.to)? };
+    if n.from == n.to {
+        return Err("Nachts aus: von und bis sind gleich".into());
+    }
+    Ok(n)
 }
 
 pub fn clean_ha(new: &Map<String, Value>, old: &Ha) -> Result<Ha, String> {
@@ -493,6 +548,29 @@ mod tests {
         assert_eq!(c.controls.len(), 3);
         assert_eq!(size(&c, false), (720, 1280));
         assert_eq!(size(&c, true), (360, 640));
+    }
+
+    #[test]
+    fn night_window() {
+        let at = |h: u16, m: u16| h * 60 + m;
+        let n = Night { enabled: true, from: "21:00".into(), to: "06:00".into() };
+        assert!(n.dark_at(at(21, 0)) && n.dark_at(at(23, 59)) && n.dark_at(at(0, 0)) && n.dark_at(at(5, 59)));
+        assert!(!n.dark_at(at(6, 0)) && !n.dark_at(at(12, 0)) && !n.dark_at(at(20, 59)));
+        let day = Night { from: "01:30".into(), to: "05:00".into(), ..n.clone() };
+        assert!(day.dark_at(at(1, 30)) && day.dark_at(at(4, 59)) && !day.dark_at(at(5, 0)) && !day.dark_at(at(23, 0)));
+        assert!(!Night { enabled: false, ..n.clone() }.dark_at(at(23, 0)));
+        for bad in ["24:00", "9:00", "09:60", "+9:00", "0900", ""] {
+            assert_eq!(minutes(bad), None, "{bad}");
+        }
+        let c = Config::default();
+        assert!(!c.night.enabled, "off unless switched on");
+        assert!(c.apply(&obj(json!({"night": {"from": "25:00"}}))).is_err());
+        assert!(c.apply(&obj(json!({"night": {"from": "06:00", "to": "06:00"}}))).is_err());
+        let c = c.apply(&obj(json!({"night": {"enabled": true, "to": " 05:30 "}}))).unwrap();
+        assert_eq!(c.night, Night { enabled: true, from: "21:00".into(), to: "05:30".into() });
+        let saved = serde_json::to_string(&c).unwrap();
+        assert_eq!(Config::from_json(&saved).night, c.night);
+        assert_eq!(Config::from_json(r#"{"night": {"enabled": true, "from": "x"}}"#).night, Night::default());
     }
 
     #[test]

@@ -1,0 +1,2184 @@
+kiosk_mode:
+  admin_settings:
+    hide_header: false
+  non_admin_settings:
+    hide_sidebar: true
+    hide_header: true
+views:
+- type: sections
+  title: PLINTUS
+  path: plintus
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Licht Schienen
+      heading_style: title
+      icon: mdi:ceiling-light-multiple-outline
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      name: Strahler 1
+      hold_action:
+        action: call-service
+        service: browser_mod.popup
+        service_data:
+          title: Einzelne Strahler
+          content:
+            type: entities
+            entities:
+            - switch.plintus_schiene1_strahler1
+            - switch.plintus_schiene2_strahler1
+            - switch.plintus_schiene3_strahler1
+          deviceID:
+          - this
+      hold_delay: 100
+      icon: mdi:track-light
+      show_state: false
+      entity: switch.plintus_alle_strahler_1
+      state_color: true
+      grid_options:
+        columns: 4
+        rows: auto
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      name: Strahler 2
+      hold_action:
+        action: call-service
+        service: browser_mod.popup
+        service_data:
+          title: Einzelne Strahler
+          content:
+            type: entities
+            entities:
+            - switch.plintus_schiene1_strahler2
+            - switch.plintus_schiene2_strahler2
+            - switch.plintus_schiene3_strahler2
+          deviceID:
+          - this
+      hold_delay: 100
+      icon: mdi:track-light
+      show_state: false
+      entity: switch.plintus_alle_strahler_2
+      state_color: true
+      grid_options:
+        columns: 4
+        rows: auto
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      name: Strahler 3
+      hold_action:
+        action: call-service
+        service: browser_mod.popup
+        service_data:
+          title: Einzelne Strahler
+          content:
+            type: entities
+            entities:
+            - switch.plintus_schiene1_strahler3
+            - switch.plintus_schiene2_strahler3
+            - switch.plintus_schiene3_strahler3
+          deviceID:
+          - this
+      hold_delay: 100
+      icon: mdi:track-light
+      show_state: false
+      entity: switch.plintus_alle_strahler_3
+      state_color: true
+      grid_options:
+        columns: 4
+        rows: auto
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+    column_span: 2
+  - type: grid
+    cards:
+    - type: heading
+      heading: Wandstrahler
+      heading_style: title
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      name: Wand Vorne
+      hold_action:
+        action: toggle
+      icon: mdi:wall-sconce-flat-variant
+      show_state: false
+      entity: switch.plintus_wand_vorne
+      state_color: true
+      grid_options:
+        columns: 6
+        rows: 2
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      name: Wand Hinten
+      hold_action:
+        action: toggle
+      icon: mdi:wall-sconce-flat-variant
+      show_state: false
+      entity: switch.plintus_wand_hinten
+      state_color: true
+      grid_options:
+        columns: 6
+        rows: 2
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+    column_span: 2
+  - type: grid
+    cards:
+    - type: heading
+      heading: Deckenstrahler
+      heading_style: title
+      icon: mdi:wall-sconce-flat-variant
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      hold_action:
+        action: toggle
+      icon: mdi:wall-sconce-flat
+      show_state: false
+      entity: switch.plintus_decke_links
+      name: Decke Links
+      state_color: true
+      grid_options:
+        columns: 6
+        rows: 2
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      hold_action:
+        action: toggle
+      icon: mdi:wall-sconce-flat
+      show_state: false
+      entity: switch.plintus_decke_rechts
+      name: Decke Rechts
+      state_color: true
+      grid_options:
+        columns: 6
+        rows: 2
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+    column_span: 2
+  - type: grid
+    cards:
+    - type: heading
+      heading: Innen
+      heading_style: title
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      hold_action:
+        action: toggle
+      icon: mdi:lightbulb-fluorescent-tube-outline
+      show_state: false
+      entity: switch.plintus_durchgang
+      name: Durchgang
+      state_color: true
+      grid_options:
+        columns: 6
+        rows: 2
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      hold_action:
+        action: toggle
+      icon: mdi:exit-run
+      show_state: false
+      entity: switch.plintus_notausgang_schild
+      name: Notausgangs Schild
+      state_color: true
+      grid_options:
+        columns: 6
+        rows: 2
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+    column_span: 2
+  - type: grid
+    cards:
+    - type: heading
+      heading: Aussen
+      heading_style: title
+      grid_options:
+        rows: auto
+        columns: 6
+    - type: heading
+      heading: Alles
+      heading_style: title
+      grid_options:
+        columns: 6
+    - show_name: true
+      show_icon: true
+      type: button
+      tap_action:
+        action: toggle
+      hold_action:
+        action: toggle
+      icon: mdi:coach-lamp
+      show_state: false
+      entity: switch.plintus_aussen
+      name: Aussen Eingangstür
+      state_color: true
+      grid_options:
+        columns: 6
+        rows: 3
+      card_mod:
+        style: |
+          ha-card {
+            --state-switch-active-color: #a8743f;
+            --state-icon-active-color: #a8743f;
+            --state-switch-inactive-color: #8a8f95;
+            --state-inactive-color: #8a8f95;
+            --state-icon-color: #8a8f95;
+            --paper-item-icon-color: #8a8f95;
+          }
+  cards: []
+  subview: false
+  max_columns: 2
+- type: sections
+  title: POOL
+  path: pool
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      icon: mdi:spotlight
+      heading: Scheinwerfer 1
+      heading_style: title
+    - type: grid
+      columns: 4
+      square: true
+      cards:
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 0
+            g: 0
+            b: 0
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 0, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 0
+            g: 0
+            b: 0
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 0
+            g: 0
+            b: 1
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 0, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 0
+            g: 0
+            b: 1
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(128, 128, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 0
+            g: 1
+            b: 0
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 255, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 0
+            g: 1
+            b: 0
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(128, 255, 128)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 0
+            g: 1
+            b: 1
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 0
+            g: 1
+            b: 1
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(128, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 1
+            g: 0
+            b: 0
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 0, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 1
+            g: 0
+            b: 0
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 128, 128)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 1
+            g: 0
+            b: 1
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 0, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 1
+            g: 0
+            b: 1
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 128, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 1
+            g: 1
+            b: 0
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 255, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 1
+            g: 1
+            b: 0
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 255, 128)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 1
+            g: 1
+            b: 1
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_1
+          service_data:
+            r: 1
+            g: 1
+            b: 1
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 255, 255)
+    visibility:
+    - condition: state
+      entity: input_boolean.pool_scheinwerfer_combiner
+      state: 'off'
+    column_span: 1
+  - type: grid
+    cards:
+    - type: heading
+      icon: mdi:spotlight
+      heading: Scheinwerfer 2
+      heading_style: title
+    - type: grid
+      columns: 4
+      square: true
+      cards:
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 0
+            g: 0
+            b: 0
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 0, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 0
+            g: 0
+            b: 0
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 0
+            g: 0
+            b: 1
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 0, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 0
+            g: 0
+            b: 1
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(128, 128, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 0
+            g: 1
+            b: 0
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 255, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 0
+            g: 1
+            b: 0
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(128, 255, 128)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 0
+            g: 1
+            b: 1
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 0
+            g: 1
+            b: 1
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(128, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 1
+            g: 0
+            b: 0
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 0, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 1
+            g: 0
+            b: 0
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 128, 128)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 1
+            g: 0
+            b: 1
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 0, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 1
+            g: 0
+            b: 1
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 128, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 1
+            g: 1
+            b: 0
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 255, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 1
+            g: 1
+            b: 0
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 255, 128)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 1
+            g: 1
+            b: 1
+            w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.set_rgbw_scheinwerfer_2
+          service_data:
+            r: 1
+            g: 1
+            b: 1
+            w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 255, 255)
+    visibility:
+    - condition: state
+      entity: input_boolean.pool_scheinwerfer_combiner
+      state: 'off'
+  - type: grid
+    cards:
+    - type: heading
+      icon: mdi:spotlight
+      heading: Scheinwerfer 1 + 2
+      heading_style: title
+    - type: grid
+      columns: 4
+      square: true
+      cards:
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 0
+              g: 0
+              b: 0
+              w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 0, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 0
+              g: 0
+              b: 0
+              w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 0
+              g: 0
+              b: 1
+              w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 0, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 0
+              g: 0
+              b: 1
+              w: 1
+        styles:
+          card:
+          - background-color: rgb(128, 128, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 0
+              g: 1
+              b: 0
+              w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 255, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 0
+              g: 1
+              b: 0
+              w: 1
+        styles:
+          card:
+          - background-color: rgb(128, 255, 128)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 0
+              g: 1
+              b: 1
+              w: 0
+        styles:
+          card:
+          - background-color: rgb(0, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 0
+              g: 1
+              b: 1
+              w: 1
+        styles:
+          card:
+          - background-color: rgb(128, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 1
+              g: 0
+              b: 0
+              w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 0, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 1
+              g: 0
+              b: 0
+              w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 128, 128)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 1
+              g: 0
+              b: 1
+              w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 0, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 1
+              g: 0
+              b: 1
+              w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 128, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 1
+              g: 1
+              b: 0
+              w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 255, 0)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 1
+              g: 1
+              b: 0
+              w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 255, 128)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 1
+              g: 1
+              b: 1
+              w: 0
+        styles:
+          card:
+          - background-color: rgb(255, 255, 255)
+      - type: custom:button-card
+        aspect_ratio: 1
+        tap_action:
+          action: call-service
+          service: script.turn_on
+          service_data:
+            entity_id:
+            - script.set_rgbw_scheinwerfer_1
+            - script.set_rgbw_scheinwerfer_2
+            variables:
+              r: 1
+              g: 1
+              b: 1
+              w: 1
+        styles:
+          card:
+          - background-color: rgb(255, 255, 255)
+    visibility:
+    - condition: state
+      entity: input_boolean.pool_scheinwerfer_combiner
+      state: 'on'
+  cards: []
+  badges:
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: input_boolean.pool_scheinwerfer_combiner
+    name: Kombinieren
+    show_entity_picture: false
+    tap_action:
+      action: toggle
+  subview: false
+  max_columns: 2
+- title: Config Schalter Türe
+  type: sections
+  max_columns: 4
+  sections:
+  - type: grid
+    cards:
+    - type: vertical-stack
+      cards:
+      - type: horizontal-stack
+        cards:
+        - type: custom:mod-card
+          card_mod:
+            style: |
+              ha-card {
+                border: none;
+                padding: 16px;
+                background: var(--card-background-color);
+                box-shadow: var(--ha-card-box-shadow);
+              }
+          card:
+            type: vertical-stack
+            title: Linker Schalter Short Press
+            cards:
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_schiene1_strahler1
+              name: Schiene 1 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_schiene1_strahler2
+              name: Schiene 1 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_schiene1_strahler3
+              name: Schiene 1 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_schiene2_strahler1
+              name: Schiene 2 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_schiene2_strahler2
+              name: Schiene 2 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_schiene2_strahler3
+              name: Schiene 2 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_schiene3_strahler1
+              name: Schiene 3 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_schiene3_strahler2
+              name: Schiene 3 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_schiene3_strahler3
+              name: Schiene 3 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_decke_rechts
+              name: Decke Rechts
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_decke_links
+              name: Decke Links
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_wand_vorne
+              name: Wand Vorne
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat-variant
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_wand_hinten
+              name: Wand Hinten
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat-variant
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_durchgang
+              name: Durchgang
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:lightbulb-fluorescent-tube-outline
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_notausgang_schild
+              name: Notausgang Schild
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:exit-run
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_short_plintus_aussen
+              name: Aussen
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:coach-lamp
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+        - type: custom:mod-card
+          card_mod:
+            style: |
+              ha-card {
+                border: none;
+                padding: 16px;
+                background: var(--card-background-color);
+                box-shadow: var(--ha-card-box-shadow);
+              }
+          card:
+            type: vertical-stack
+            title: Linker Schalter Long Press
+            cards:
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_schiene1_strahler1
+              name: Schiene 1 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_schiene1_strahler2
+              name: Schiene 1 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_schiene1_strahler3
+              name: Schiene 1 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_schiene2_strahler1
+              name: Schiene 2 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_schiene2_strahler2
+              name: Schiene 2 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_schiene2_strahler3
+              name: Schiene 2 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_schiene3_strahler1
+              name: Schiene 3 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_schiene3_strahler2
+              name: Schiene 3 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_schiene3_strahler3
+              name: Schiene 3 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_decke_rechts
+              name: Decke Rechts
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_decke_links
+              name: Decke Links
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_wand_vorne
+              name: Wand Vorne
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat-variant
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_wand_hinten
+              name: Wand Hinten
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat-variant
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_durchgang
+              name: Durchgang
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:lightbulb-fluorescent-tube-outline
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_notausgang_schild
+              name: Notausgang Schild
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:exit-run
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_1_long_plintus_aussen
+              name: Aussen
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:coach-lamp
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+    column_span: 1
+  - type: grid
+    cards:
+    - type: vertical-stack
+      cards:
+      - type: horizontal-stack
+        cards:
+        - type: custom:mod-card
+          card_mod:
+            style: |
+              ha-card {
+                border: none;
+                padding: 16px;
+                background: var(--card-background-color);
+                box-shadow: var(--ha-card-box-shadow);
+              }
+          card:
+            type: vertical-stack
+            title: Rechter Schalter Short Press
+            cards:
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_schiene1_strahler1
+              name: Schiene 1 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_schiene1_strahler2
+              name: Schiene 1 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_schiene1_strahler3
+              name: Schiene 1 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_schiene2_strahler1
+              name: Schiene 2 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_schiene2_strahler2
+              name: Schiene 2 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_schiene2_strahler3
+              name: Schiene 2 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_schiene3_strahler1
+              name: Schiene 3 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_schiene3_strahler2
+              name: Schiene 3 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_schiene3_strahler3
+              name: Schiene 3 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_decke_rechts
+              name: Decke Rechts
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_decke_links
+              name: Decke Links
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_wand_vorne
+              name: Wand Vorne
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat-variant
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_wand_hinten
+              name: Wand Hinten
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat-variant
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_durchgang
+              name: Durchgang
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:lightbulb-fluorescent-tube-outline
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_notausgang_schild
+              name: Notausgang Schild
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:exit-run
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_short_plintus_aussen
+              name: Aussen
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:coach-lamp
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+        - type: custom:mod-card
+          card_mod:
+            style: |
+              ha-card {
+                border: none;
+                padding: 16px;
+                background: var(--card-background-color);
+                box-shadow: var(--ha-card-box-shadow);
+              }
+          card:
+            type: vertical-stack
+            title: Rechter Schalter Long Press
+            cards:
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_schiene1_strahler1
+              name: Schiene 1 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_schiene1_strahler2
+              name: Schiene 1 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_schiene1_strahler3
+              name: Schiene 1 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_schiene2_strahler1
+              name: Schiene 2 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_schiene2_strahler2
+              name: Schiene 2 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_schiene2_strahler3
+              name: Schiene 2 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_schiene3_strahler1
+              name: Schiene 3 Strahler 1
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_schiene3_strahler2
+              name: Schiene 3 Strahler 2
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_schiene3_strahler3
+              name: Schiene 3 Strahler 3
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:track-light
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_decke_rechts
+              name: Decke Rechts
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_decke_links
+              name: Decke Links
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_wand_vorne
+              name: Wand Vorne
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat-variant
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_wand_hinten
+              name: Wand Hinten
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:wall-sconce-flat-variant
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_durchgang
+              name: Durchgang
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:lightbulb-fluorescent-tube-outline
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_notausgang_schild
+              name: Notausgang Schild
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:exit-run
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+            - type: custom:mushroom-entity-card
+              entity: input_boolean.switch_2_long_plintus_aussen
+              name: Aussen
+              tap_action:
+                action: toggle
+              hold_action:
+                action: none
+              double_tap_action:
+                action: none
+              secondary_info: none
+              icon: mdi:coach-lamp
+              fill_container: false
+              layout: horizontal
+              icon_color: '#a8743f'
+              card_mod:
+                style: 'ha-card { border: none; box-shadow: none; background: none; border-radius: 0; padding: 0; }'
+    column_span: 1
+  cards: []
+  subview: true
+  path: config_schalter

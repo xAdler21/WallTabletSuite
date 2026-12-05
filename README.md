@@ -41,7 +41,7 @@ Das Skript installiert die Pakete und legt den Benutzer `kiosk` an. Es legt das 
 
 Startet der Kiosk viermal innerhalb von drei Minuten, geht er in den **sicheren Modus**: keine Webseiten, nur ein Hinweis auf dem Bildschirm, das Panel zeigt „sicherer Modus“. Nach 5 Minuten versucht er es wieder, ab dann mit Software-Grafik (die häufigste Absturzursache ist der GPU-Pfad von WebKit). `install.sh` setzt das zurück.
 
-Die Ursache steht im Panel unter **Logs** (Kiosk, Server und Kamera, Update), also im systemd-Journal seit dem letzten Start. Von Hand: `journalctl -u wts-kiosk -b`.
+Die Ursache steht im Panel unter **Logs** (Kiosk, Server und Kamera, Update), also im systemd-Journal seit dem letzten Start. Von Hand: `journalctl -b -t cage` (Ausgabe des Kiosks) und `journalctl -b -u wts-kiosk` (Starts und Abstürze). Der Kiosk läuft in einer eigenen logind-Sitzung, deshalb steht seine Ausgabe nicht unter `-u wts-kiosk`.
 
 ## Sperre
 

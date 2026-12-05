@@ -502,10 +502,17 @@ fn camera_diag(cam: &camera::Supervisor) -> Vec<String> {
 
 /// Last lines of a unit's journal from this boot. The kiosk user reads its own entries (journald keeps
 /// per-user files for regular users) and everything once it is in the systemd-journal group.
+/// Matches like `-u`, plus the kiosk's own output: PAMName moves cage into a logind session scope, so its
+/// lines are not under the unit but carry the identifier `cage`.
 fn journal(unit: &str) -> Vec<String> {
-    match std::process::Command::new("journalctl")
-        .args(["-u", &format!("{unit}.service"), "-b", "-n", "300", "--no-pager", "-o", "short-iso"])
-        .output()
+    let unit = format!("{unit}.service");
+    let (own, pid1, core) = (format!("_SYSTEMD_UNIT={unit}"), format!("UNIT={unit}"), format!("COREDUMP_UNIT={unit}"));
+    let mut args: Vec<&str> =
+        vec!["-b", "-n", "300", "--no-pager", "-o", "short-iso", &own, "+", "_PID=1", &pid1, "+", &core];
+    if unit == "wts-kiosk.service" {
+        args.extend(["+", "SYSLOG_IDENTIFIER=cage"]);
+    }
+    match std::process::Command::new("journalctl").args(args).output()
     {
         Ok(o) => {
             let text = if o.stdout.is_empty() { o.stderr } else { o.stdout };
